@@ -58,8 +58,14 @@ class AlertsLogicTest {
         assertEquals(Distance.Beyond, distance(BELOW, price("100000.00"), price("97000.00")))
     }
 
-    private fun alert(id: String, createdAt: Long, enabled: Boolean = true, triggeredAt: Long? = null, direction: AlertDirection = ABOVE) =
-        PriceAlert(id, price("100.00"), direction, enabled, triggeredAt, createdAt, activationCycle = 0)
+    private fun alert(
+        id: String,
+        createdAt: Long,
+        enabled: Boolean = true,
+        triggeredAt: Long? = null,
+        direction: AlertDirection = ABOVE,
+        target: String = "100.00",
+    ) = PriceAlert(id, price(target), direction, enabled, triggeredAt, createdAt, activationCycle = 0)
 
     @Test
     fun `sections split by state and order Triggered by triggeredAt DESC, id DESC`() {
@@ -82,5 +88,21 @@ class AlertsLogicTest {
         assertEquals(listOf("b", "e", "a"), sections.triggered.map { it.alert.id })
         assertEquals(listOf("100.01", null, "100.02"), sections.triggered.map { it.observedPrice?.toPlainString() })
         assertEquals(listOf("c", "z"), sections.disabled.map { it.id })
+    }
+
+    @Test
+    fun `Active and Disabled are ordered by target, highest first, equal targets newest first`() {
+        // Input order is the query's createdAt DESC.
+        val alerts = listOf(
+            alert("f", createdAt = 6, target = "90000.00", direction = BELOW),
+            alert("e", createdAt = 5, target = "100000.00", direction = BELOW),
+            alert("d", createdAt = 4, target = "100000.00"),
+            alert("c", createdAt = 3, target = "95000.50", enabled = false),
+            alert("b", createdAt = 2, target = "105000.00"),
+            alert("a", createdAt = 1, target = "100000.00", enabled = false),
+        )
+        val sections = alertSections(alerts, emptyList())
+        assertEquals(listOf("b", "e", "d", "f"), sections.active.map { it.id })
+        assertEquals(listOf("a", "c"), sections.disabled.map { it.id })
     }
 }
