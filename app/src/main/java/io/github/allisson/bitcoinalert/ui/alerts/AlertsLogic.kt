@@ -54,7 +54,8 @@ data class AlertSections(
 )
 
 /**
- * Splits [alerts] (already `createdAt DESC, id DESC`) by state; Triggered goes by
+ * Splits [alerts] (already `createdAt DESC, id DESC`) by state. Active and Disabled go by target,
+ * highest first; the stable sort keeps equal targets newest first. Triggered goes by
  * `triggeredAt DESC, id DESC`, most recent first.
  */
 fun alertSections(alerts: List<PriceAlert>, history: List<AlertHistoryEntry>): AlertSections {
@@ -62,10 +63,10 @@ fun alertSections(alerts: List<PriceAlert>, history: List<AlertHistoryEntry>): A
     val observed = history.associateBy({ it.alertId to it.triggeredAt }, { it.observedPrice })
     val byState = alerts.groupBy { it.state }
     return AlertSections(
-        active = byState[AlertState.Active].orEmpty(),
+        active = byState[AlertState.Active].orEmpty().sortedByDescending { it.targetPrice },
         triggered = byState[AlertState.Triggered].orEmpty()
             .sortedWith(compareByDescending<PriceAlert> { it.triggeredAt }.thenByDescending { it.id })
             .map { TriggeredAlert(it, observed[it.id to it.triggeredAt]) },
-        disabled = byState[AlertState.Disabled].orEmpty(),
+        disabled = byState[AlertState.Disabled].orEmpty().sortedByDescending { it.targetPrice },
     )
 }

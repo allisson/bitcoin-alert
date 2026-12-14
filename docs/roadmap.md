@@ -222,6 +222,7 @@
 - [x] Show the distance from the current price to the target (percentage and bar) on each Active alert (`spec.md` §4 Visual design).
 - [x] Show the number of Active alerts as a badge on the Alerts navigation item.
 - [x] Display active, triggered and disabled alert states: Active and Disabled ordered `createdAt DESC, id DESC`, Triggered `triggeredAt DESC, id DESC` (never `ORDER BY targetPrice`: it is a string; `spec.md` §4), with database and unit tests.
+- [x] Order the Active and Disabled lists by target, highest first, equal targets `createdAt DESC, id DESC`, sorted in Kotlin with `BigDecimal.compareTo` (`spec.md` §4), with unit tests.
 
 ### History interface
 

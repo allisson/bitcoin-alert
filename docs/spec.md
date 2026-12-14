@@ -652,7 +652,7 @@ The application should contain three primary areas:
 - List of active alerts.
 - List of triggered alerts.
 - List of disabled alerts.
-- Within the Active and Disabled lists, newest first: `ORDER BY createdAt DESC, id DESC`. The Triggered list shows the most recent trigger first: `triggeredAt DESC, id DESC`. Never sort by `targetPrice` in SQL: it is stored as a string, so `"90000.00"` would sort after `"100000.00"`. Sorting by target, if ever added, is done in Kotlin with `BigDecimal.compareTo`.
+- Within the Active and Disabled lists, by target, highest first, like the chart's price axis; ABOVE and BELOW alerts share one order, with no grouping. Equal targets keep newest first: `createdAt DESC, id DESC`. The order is fixed, with no sort selector. The Triggered list shows the most recent trigger first: `triggeredAt DESC, id DESC`. Never sort by `targetPrice` in SQL: it is stored as a string, so `"90000.00"` would sort after `"100000.00"`. The target sort is done in Kotlin with `BigDecimal.compareTo`, over the query's `createdAt DESC, id DESC` order.
 - Create alert action.
 - Enable/disable actions.
 - Delete action.
@@ -802,7 +802,7 @@ Testing must cover the critical application behavior.
 - Target price validation: `100000.50` and `100000,50` both parse to `100000.50` in pt-BR and en-US; `100.000,50`, `100,000.50`, more than one separator, more than 2 decimal places (including trailing zeros: `1.000`, `100,000`), zero, `.50` and `100.` are rejected; ` 100.50 ` (surrounding spaces) and `0100` are accepted; `100` is normalized to `100.00`.
 - 24-hour change display, with the device locale's decimal separator: `-3.829` shows `-3.83` (pt-BR `-3,83`) with a down arrow; `-0.004` shows `0.00` with no sign and no arrow.
 - Candle volume display: `"336.78983000"` shows `336.78983`, with the device locale's decimal separator (pt-BR `336,78983`).
-- Alert lists ordered `createdAt DESC, id DESC` (§4); history ordered `triggeredAt DESC, id DESC` (§2.7).
+- Active and Disabled lists ordered by target, highest first, with `90000.00` below `100000.00`, and equal targets `createdAt DESC, id DESC`; Triggered list `triggeredAt DESC, id DESC` (§4); history ordered `triggeredAt DESC, id DESC` (§2.7).
 - Timeframe: `1h` with nothing stored; a selected timeframe is restored from DataStore.
 - Duplicate trigger prevention, including an evaluation from a replaced cycle.
 - Alert history creation.
